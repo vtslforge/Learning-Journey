@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { registerSchema } from "./auth.schema";
 import { User } from "../../models/user.model";
 import { hashPassword } from "../../lib/hash";
+import jwt from "jsonwebtoken";
 
 export async function registerHandler(req: Request, res: Response) {
   try {
@@ -35,5 +36,17 @@ export async function registerHandler(req: Request, res: Response) {
       isEmailVerified: false,
       twoFactorEnabled: false,
     });
+
+    // Email verification part ->
+
+    const verifyToken = jwt.sign(
+      {
+        sub: newlyCreatedUser.id,
+      },
+      process.env.JWT_ACCESS_SECRET!,
+      {
+        expiresIn: "1d",
+      },
+    );
   } catch (error) {}
 }
